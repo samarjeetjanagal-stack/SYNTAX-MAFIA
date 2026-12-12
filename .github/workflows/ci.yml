@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests + benchmark gate
+    runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: none          # CI never calls an LLM; the deterministic core is what is tested
+      REFERENCE_DATE: "2026-12-01"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install
+        run: pip install -r backend/requirements.txt
+      - name: Unit + end-to-end tests
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Dataset is reproducible from the generator
+        run: |
+          python bench/generate_dataset.py
+          git diff --exit-code -- bench/datasets/synthetic_v1/labels bench/datasets/synthetic_v1/jobs
+      - name: Benchmark
+        run: python bench/run_benchmark.py --llm none
+      - name: Regression gate
+        run: |
+          python - <<'PY'
+          import json, sys
+          m = json.load(open("bench/results/latest.json", encoding="utf-8"))["metrics"]
+          checks = {
+              "extraction overall field accuracy": (m["extraction"]["overall_field_accuracy"], 0.90),
+              "gap detection micro F1": (m["gaps"]["overall"]["f1"], 0.90),
+              "ranking NDCG@10": (m["ranking"]["ndcg@10"], 0.90),
+              "ranking pairwise accuracy": (m["ranking"]["pairwise_accuracy"], 0.85),
+          }
+          bad = [f"{k}: {v:.3f} < {t}" for k, (v, t) in checks.items() if v < t]
+          for k, (v, t) in checks.items():
+              print(f"{k}: {v:.3f} (min {t})")
+          if bad:
+              sys.exit("benchmark regression:\n" + "\n".join(bad))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: bench/results/latest.*
+
+  frontend:
+    name: Frontend type-check + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build

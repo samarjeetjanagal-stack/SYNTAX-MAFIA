@@ -59,7 +59,8 @@
     "missing_preferred:skill:kubernetes",
     "missing_preferred:skill:redis",
     "missing_preferred:skill:kafka",
-    "missing_preferred:skill:ci_cd"
+    "missing_preferred:skill:ci_cd",
+    "missing_preferred:cert:aws_certified_solutions_architect"
   ],
   "requirement_matches": {
     "skill:python": true,

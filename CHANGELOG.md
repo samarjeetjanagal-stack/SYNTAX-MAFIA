@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0 — 2026-12-12
+
+### Fixed
+- Certification clauses in a job description no longer create skill requirements ("cloud certification" ≠ cloud skill).
+- Certification matching requires the certification's own words; a bare vendor word no longer satisfies it.
+- Certification parsing keeps level suffixes ("- Associate"), separates any stated issuer, and never infers an issuer.
+- Software-development job titles count as relevant experience even when bullets name no technology.
+- "Or a similar certification" is honoured (same vendor / cloud family = partially met).
+- Experience shortfalls and requirements met only through related skills now appear in the gap report.
+
+### Added
+- Experience, degree and certification gap labels in the synthetic dataset, derived from source records.
+- Regression tests for every fix (`backend/tests/test_regressions.py`).
+- GitHub Actions CI: tests, dataset reproducibility, benchmark regression gate, frontend build.
+
+### Benchmark
+- Gap detection F1 0.690 → 0.990; extraction field accuracy 0.931 → 0.949; NDCG@10 0.941 → 0.970;
+  pairwise accuracy 0.910 → 0.944.
+
 ## 1.0.0 — 2026-12-12
 
 ### Added

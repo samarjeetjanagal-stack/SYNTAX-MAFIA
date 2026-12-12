@@ -58,7 +58,10 @@ def test_claimed_and_related_matches():
     assert k8s.status == "ambiguous" and "not demonstrated in any role or project" in k8s.message
     skills = make_skills([match("skill:python", "Python", M, "related", matched="django")])
     rep2 = _run(skills=skills)
-    assert _g(rep2, "missing_evidence:skill:python").status == "ambiguous"
+    # the required skill itself is absent: reported as a missing requirement (warning, not critical),
+    # with the partial credit from the related skill explained
+    py = _g(rep2, "missing_mandatory:skill:python")
+    assert py.status in ("absent", "not_extracted") and py.severity == Severity.WARNING and "partial credit" in py.message
     assert not rep2.by_category("unverifiable_claim")
 
 

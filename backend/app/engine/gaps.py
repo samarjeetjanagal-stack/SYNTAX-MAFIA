@@ -84,11 +84,17 @@ def detect_gaps(
                     f"{m.requirement_label} ({kind}) is not mentioned anywhere in the resume; "
                     + ("a mandatory requirement is unconfirmed." if mandatory else "the preferred-skills score is lower."),
                     rid=m.requirement_id)
-        elif mandatory and m.match_type in ("related", "transferable"):
-            add("missing_evidence", "ambiguous", Severity.WARNING,
-                f"{m.requirement_label} (mandatory) is only covered by {m.match_type} skill "
-                f"{m.matched_skill_name or m.matched_skill_id}; direct evidence of the required skill is missing.",
-                rid=m.requirement_id, evidence=m.evidence)
+        elif m.match_type in ("related", "transferable"):
+            # the required skill itself is absent; partial credit comes from a neighbouring skill
+            ids = [req.skill_id] + list(req.alternatives) if req and req.skill_id else []
+            found = _skill_lines(analysis, ids) if ids else []
+            cat = "missing_mandatory" if mandatory else "missing_preferred"
+            kind = "mandatory" if mandatory else "preferred"
+            add(cat, "not_extracted" if found else "absent", Severity.WARNING if mandatory else Severity.INFO,
+                f"{m.requirement_label} ({kind}) is not mentioned in the resume; {m.match_type} skill "
+                f"{m.matched_skill_name or m.matched_skill_id} earns partial credit ({m.score:.2f}) instead.",
+                rid=m.requirement_id, review=bool(found),
+                evidence=([_line_ev(analysis, i) for i in found] if found else m.evidence))
         elif mandatory and m.evidence_strength == "claimed":
             add("unverifiable_claim", "ambiguous", Severity.WARNING,
                 f"{m.requirement_label} (mandatory) is listed in skills but not demonstrated in any role or project; "
@@ -97,9 +103,15 @@ def detect_gaps(
 
     # ---- experience / education / certification requirement checks
     for c in experience.requirement_checks:
+        mandatory = c.priority == Priority.MANDATORY
+        if c.status == "partially_met" and c.requirement_id.startswith("exp:"):
+            # some relevant experience, but fewer years than required: a shortfall, not a hard miss
+            add("missing_mandatory" if mandatory else "missing_preferred", "absent", Severity.WARNING,
+                f"{c.label}: only partially met ({c.detail}); the candidate is below the required experience.",
+                rid=c.requirement_id, evidence=c.evidence)
+            continue
         if c.status not in ("not_met", "unknown"):
             continue
-        mandatory = c.priority == Priority.MANDATORY
         cat = "missing_mandatory" if mandatory else "missing_preferred"
         status = "absent" if c.status == "not_met" else "ambiguous"
         sev = Severity.CRITICAL if (mandatory and c.status == "not_met") else Severity.WARNING

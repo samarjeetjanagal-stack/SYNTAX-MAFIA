@@ -72,6 +72,47 @@ PREFERRED = ["kubernetes", "aws", "redis", "kafka", "ci_cd"]
 # requirement id used for each any-of group (first member) when labelling gaps
 GROUP_REQ = {"django": "skill:django", "fastapi": "skill:django"}
 
+# --- non-skill requirement labels (job: 5+ years professional software development, Bachelor's degree,
+# preferred "AWS Certified Solutions Architect or a similar cloud certification")
+REFERENCE_YM = (2026, 12)  # benchmark REFERENCE_DATE (run_benchmark uses 2026-12-01)
+MIN_YEARS = 5
+# role titles that are NOT professional software development (design intent, listed explicitly)
+NON_DEV_TITLES = {"Head Chef", "Coding Bootcamp Student", "Mathematics Teacher", "IT Support Specialist", "Data Analyst"}
+DEGREE_OK = {"bachelors", "masters", "doctorate"}
+PREF_CERT = "AWS Certified Solutions Architect"
+PREF_CERT_ID = "cert:aws_certified_solutions_architect"
+SIMILAR_CERT_WORDS = ("aws", "azure", "google cloud", "gcp", "kubernetes")
+
+
+def _ym(d, end=False):
+    if d is None:
+        return None
+    if len(d) == 4:  # year-only: widest reading is not assumed; use Jan for start, Dec for end
+        return (int(d), 12 if end else 1)
+    y, m = d.split("-")
+    return (int(y), int(m))
+
+
+def dev_months(rec):
+    """Merged months of professional software-development roles; None if any such role lacks a start date."""
+    spans = []
+    for e in rec["exp"]:
+        if e["title"] in NON_DEV_TITLES:
+            continue
+        a = _ym(e["start"])
+        b = REFERENCE_YM if (e["is_current"] or e["end"] is None) and e["start"] else _ym(e["end"], end=True)
+        if a is None or b is None:
+            return None
+        spans.append((a[0] * 12 + a[1] - 1, b[0] * 12 + b[1] - 1))
+    months, last = 0, None
+    for a, b in sorted(spans):
+        if last is not None and a <= last:
+            a = last + 1
+        if b >= a:
+            months += b - a + 1
+            last = b if last is None else max(last, b)
+    return months
+
 # ----------------------------------------------------------------------- records
 # Each record is the structured "source of truth" a resume file is rendered from.
 # exp: (title, company, start, end, is_current, bullets)  dates: "YYYY-MM" | "YYYY" | None
@@ -554,6 +595,14 @@ def make_label(rec: dict) -> dict:
     for s in PREFERRED:
         if s not in sk:
             gaps.append(f"missing_preferred:skill:{s}")
+    dm = dev_months(rec)
+    if dm is None or dm < MIN_YEARS * 12:
+        gaps.append("missing_mandatory:exp:total")
+    if not any(ed["degree_level"] in DEGREE_OK for ed in rec["edu"]):
+        gaps.append("missing_mandatory:edu:degree")
+    if not any(PREF_CERT.lower() in c["name"].lower() or any(w in c["name"].lower() for w in SIMILAR_CERT_WORDS)
+               for c in rec["certs"]):
+        gaps.append(f"missing_preferred:{PREF_CERT_ID}")
     if any(e["start"] is None for e in rec["exp"]):
         gaps.append("unspecified_duration")
     if any(not (c["issuer"] or c["date"]) for c in rec["certs"]):

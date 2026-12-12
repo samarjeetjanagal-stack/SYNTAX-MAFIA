@@ -77,6 +77,12 @@ phones `+1-555-01xx`.
 * `expected_gaps` - `missing_mandatory:<req id>` (the Django/FastAPI group uses
   `skill:django`), `missing_preferred:<req id>`, `unspecified_duration`,
   `missing_certification_details`, `missing_contact`, `prompt_injection`.
+  Non-skill requirement gaps (added 2026-12-12, all derived from the source records, never from system output):
+  `missing_mandatory:exp:total` when merged months in professional software-development roles (titles in
+  `NON_DEV_TITLES` excluded, ongoing roles counted to 2026-12) are under 60 or a role has no start date;
+  `missing_mandatory:edu:degree` when no bachelor's-or-higher degree is listed;
+  `missing_preferred:cert:aws_certified_solutions_architect` when the candidate holds neither that
+  certification nor a similar AWS / Azure / GCP / Kubernetes one (the job says "or a similar cloud certification").
 
 ## How each metric is computed
 

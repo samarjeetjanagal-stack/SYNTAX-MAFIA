@@ -30,6 +30,14 @@ DEGREE_RANK = {
     "certificate": 1,
 }
 _PRESENT = {"present", "current", "currently", "now", "ongoing", "today", "till date", "to date"}
+# software-development role family: a role with such a title is professional software experience even when its
+# bullets name no specific technology (e.g. "Software Engineer - developed internal web applications")
+_DEV_TITLE = re.compile(
+    r"\b(software|developer|programmer|engineer|engineering|devops|sre|full[- ]?stack|back[- ]?end|front[- ]?end|"
+    r"web|platform|architect)\b", re.IGNORECASE)
+_NON_PRO_TITLE = re.compile(r"\b(student|bootcamp|learner|volunteer)\b", re.IGNORECASE)
+_SIMILAR_OK = re.compile(r"\b(or (?:an? )?(?:similar|equivalent|comparable|related)|or equivalent)\b", re.IGNORECASE)
+_CLOUD_CERT_FAMILY = {"aws", "amazon", "azure", "microsoft", "gcp", "google", "cloud", "kubernetes", "cka", "ckad"}
 _YEARS_CLAIM = re.compile(r"(\d{1,2}(?:\.\d)?)\s*\+\s*(?:years|yrs)", re.IGNORECASE)
 
 
@@ -112,8 +120,16 @@ def _assess_role(idx: int, role: ExperienceEntry, job: JobProfile, terms: Set[st
     overlap = min(1.0, weight / denom)
     title_sim = fuzz.token_set_ratio(normalize(role.title or ""), normalize(job.title)) / 100 if role.title else 0.0
     relevance = round(min(1.0, 0.7 * overlap + 0.3 * title_sim), 3)
+    dev_family = bool(
+        role.title and _DEV_TITLE.search(role.title) and not _NON_PRO_TITLE.search(role.title)
+        and _DEV_TITLE.search(job.title or "")
+    )
+    if dev_family and relevance < RELEVANCE_THRESHOLD:
+        relevance = RELEVANCE_THRESHOLD
     relevant = relevance >= RELEVANCE_THRESHOLD
     parts = [f"relevance {relevance:.2f}"]
+    if dev_family:
+        parts.append("software-development role title counts as professional development experience")
     parts.append(f"matched terms: {', '.join(matched)}" if matched else "no job skills or keywords found in this role")
     parts.append(f"title similarity {title_sim:.2f}")
     return RoleAssessment(
@@ -200,10 +216,20 @@ def _cert_key(s: str) -> str:
     return " ".join(t for t in tokens(s) if t not in _CERT_STOP)
 
 
+def _cert_matches(key: str, candidate: str) -> bool:
+    """token_set_ratio alone scores a bare subset ("AWS") 100 against "AWS Solutions Architect";
+    also require that most of the required certification's own words are present."""
+    if not candidate:
+        return False
+    kt, ct = set(tokens(key)), set(tokens(candidate))
+    coverage = len(kt & ct) / max(1, len(kt))
+    return coverage >= 0.75 and fuzz.token_set_ratio(key, candidate) >= 80
+
+
 def _cert_check(req: Requirement, analysis: ResumeAnalysis) -> RequirementCheck:
     key = _cert_key(req.label) or normalize(req.label)
     for c in analysis.profile.certifications:
-        if fuzz.token_set_ratio(key, _cert_key(c.name) or normalize(c.name)) >= 80:
+        if _cert_matches(key, _cert_key(c.name) or normalize(c.name)):
             return RequirementCheck(
                 requirement_id=req.requirement_id, label=req.label, priority=req.priority, status="met",
                 detail=f"certification '{c.name}' matches {req.label}", score=1.0, evidence=dedupe_evidence(c.evidence),
@@ -211,12 +237,25 @@ def _cert_check(req: Requirement, analysis: ResumeAnalysis) -> RequirementCheck:
     lines = analysis.document.lines
     for ln in lines:
         lk = _cert_key(ln.text)
-        if lk and len(lk) >= 3 and fuzz.token_set_ratio(key, lk) >= 80 and set(tokens(key)) & set(tokens(lk)):
+        if lk and len(lk) >= 3 and _cert_matches(key, lk):
             ev = make_evidence(lines, ln.index, doc_id=analysis.document.document_id)
             return RequirementCheck(
                 requirement_id=req.requirement_id, label=req.label, priority=req.priority, status="met",
                 detail=f"document line mentions {req.label}", score=1.0, evidence=[ev],
             )
+    # "X or a similar cloud certification": a certification from the same vendor / cloud family partially meets it
+    req_text = " ".join(e.text for e in req.evidence)
+    if _SIMILAR_OK.search(req_text):
+        family = (set(tokens(req.label)) | set(tokens(req_text))) & _CLOUD_CERT_FAMILY
+        for c in analysis.profile.certifications:
+            shared = family & set(tokens(c.name))
+            if shared:
+                return RequirementCheck(
+                    requirement_id=req.requirement_id, label=req.label, priority=req.priority, status="partially_met",
+                    detail=f"'{c.name}' is a similar certification ({', '.join(sorted(shared))}); the job accepts "
+                           f"a similar certification to {req.label}",
+                    score=0.6, evidence=dedupe_evidence(c.evidence),
+                )
     return RequirementCheck(
         requirement_id=req.requirement_id, label=req.label, priority=req.priority, status="not_met",
         detail=f"no certification matching {req.label} found in the resume", score=0.0,

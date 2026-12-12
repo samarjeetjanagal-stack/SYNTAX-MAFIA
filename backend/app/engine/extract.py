@@ -78,6 +78,10 @@ GRADE_RE = re.compile(
     r"|\b\d{1,3}(?:\.\d+)?\s*/\s*10(?:\.0)?\s*(?:CGPA|GPA)?|\b\d{2}(?:\.\d+)?\s*%)",
     re.I,
 )
+_CERT_LEVEL = re.compile(
+    r"(associate|professional|practitioner|specialty|expert|fundamentals|foundation|advanced|level\s*\d+|\d{1,2})\b",
+    re.IGNORECASE,
+)
 ISSUERS = [
     ("Amazon Web Services", r"\b(?:AWS|Amazon Web Services|Amazon)\b"),
     ("Microsoft", r"\b(?:Microsoft|Azure)\b"),
@@ -481,11 +485,6 @@ def _certifications(c: _Ctx) -> List[CertificationEntry]:
                 continue
             if out and t[0].islower() and out[-1].evidence and out[-1].evidence[0].line_end == i - 1:
                 continue  # continuation line
-            issuer = None
-            for disp, rx in ISSUERS:
-                if re.search(rx, t):
-                    issuer = disp
-                    break
             cm = CRED_RE.search(t)
             cred = cm.group(1) if cm else None
             body = CRED_RE.sub("", t)
@@ -494,7 +493,31 @@ def _certifications(c: _Ctx) -> List[CertificationEntry]:
             name = body
             for _, (a, b) in sorted(sd, key=lambda x: -x[1][0]):
                 name = name[:a] + name[b:]
-            name = re.split(r"\s*\|\s*|\s+[–—-]\s+|\s*\(\s*", name)[0].strip(" ,.-()") or t
+            # "Name - Level, Issuer, Date | ID": the name is the first comma part; a dash tail is kept when it is a
+            # level ("- Associate"), otherwise it is the issuer
+            head = re.split(r"\s*\|\s*|\s*\(\s*", name)[0]
+            segs = [x.strip(" ,.-()") for x in head.split(",")]
+            name = segs[0] or t
+            rest_segs = [x for x in segs[1:] if x]
+            dm = re.search(r"\s+[–—-]\s+", name)
+            if dm and not _CERT_LEVEL.match(name[dm.end():]):
+                rest_segs.insert(0, name[dm.end():].strip())
+                name = name[:dm.start()].strip()
+            by = re.search(r"\s+(?:by|from)\s+", name)
+            if by:
+                rest_segs.insert(0, name[by.end():].strip())
+                name = name[:by.start()].strip()
+            # the issuer must be stated next to the name, not inferred from a vendor word inside the name
+            # ("AWS Certified Developer" alone does not say who issued it)
+            rest = " , ".join(rest_segs)
+            issuer = None
+            for disp, rx in ISSUERS:
+                if re.search(rx, rest):
+                    issuer = disp
+                    break
+            if issuer is None:
+                stated = next((x for x in rest_segs if re.search(r"[A-Za-z]{3,}", x) and not dates.find_single_dates(x)), None)
+                issuer = stated[:120] if stated else None
             out.append(CertificationEntry(
                 name=name[:160], issuer=issuer, date=date, credential_id=cred,
                 is_complete=bool(issuer or date), confidence=0.85 if (issuer or date) else 0.6,

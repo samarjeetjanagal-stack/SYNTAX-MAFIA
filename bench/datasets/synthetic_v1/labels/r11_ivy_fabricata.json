@@ -67,6 +67,7 @@
     "missing_preferred:skill:redis",
     "missing_preferred:skill:kafka",
     "missing_preferred:skill:ci_cd",
+    "missing_mandatory:exp:total",
     "missing_certification_details",
     "missing_contact"
   ],

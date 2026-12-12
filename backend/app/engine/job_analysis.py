@@ -299,8 +299,10 @@ def analyze_job(job_input: JobInput) -> JobProfile:
             continue
         for clause in _clauses(ln.text):
             prio = _line_priority(clause, ln.section, has_mand)
-            # ---- skills
-            for grp in _groups(clause, _mentions(clause)):
+            # ---- skills (a certification clause names a credential, not a skill requirement:
+            # "AWS Certified Solutions Architect or a similar cloud certification" must not add "cloud computing")
+            is_cert_clause = bool(_CERT_WORD.search(clause))
+            for grp in ([] if is_cert_clause else _groups(clause, _mentions(clause))):
                 key = grp[0]
                 existing = skill_reqs.get(key)
                 if existing is None:
