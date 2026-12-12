@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+backend/var/
+.pytest_cache/
+pytest-cache-files-*/
+# Node
+frontend/node_modules/
+frontend/dist/
+# Secrets / local
+.env
+.env.*
+!.env.example
+*.log
