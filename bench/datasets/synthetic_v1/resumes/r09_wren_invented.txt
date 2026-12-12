@@ -1,0 +1,19 @@
+Wren Invented
+wren.invented@example.com
++1-555-0146
+Twin Peaks (fictional)
+
+SUMMARY
+Developer with Python and Django experience.
+
+EXPERIENCE
+Python Developer | Stark Fictional Industries
+- Built Django views and REST APIs over PostgreSQL
+IT Support Specialist | Wayne Pretend Enterprises
+- Supported Linux servers and wrote Bash scripts
+
+EDUCATION
+Bachelor of Arts in Mathematics, Example University, 2015
+
+SKILLS
+Python, Django, PostgreSQL, REST APIs, Linux, Bash

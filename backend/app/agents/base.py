@@ -29,7 +29,12 @@ class AgentContext:
 
     async def post(self, kind: str, payload_type: str, payload: Dict[str, Any], recipient: str = "orchestrator") -> None:
         if self._post:
-            await self._post(self.task_id, kind=kind, payload_type=payload_type, payload=payload, recipient=recipient)
+            try:
+                await self._post(self.task_id, kind=kind, payload_type=payload_type, payload=payload, recipient=recipient)
+            except Exception:  # noqa: BLE001 - messaging must never fail the agent's work
+                import logging
+
+                logging.getLogger("ascend.agents").exception("ctx.post failed")
 
 
 class Agent(ABC):

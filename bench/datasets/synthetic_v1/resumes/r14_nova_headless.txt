@@ -1,0 +1,16 @@
+Nova Headless
+nova.headless@example.com
++1-555-0104
+Mayberry (fictional)
+
+Backend developer with 6 years of Python, Django and Docker.
+
+Backend Developer | Aperture Fictional Science | Feb 2020 - Present
+- Built Django REST APIs over PostgreSQL
+- Ran services in Docker with CI/CD on Jenkins
+Software Developer | Black Mesa Pretend Labs | Mar 2018 - Jan 2020
+- Developed Python tools and REST APIs
+
+B.S. in Computer Science, Fictional Coast University, 2018
+
+Python, Django, PostgreSQL, REST APIs, Docker, Jenkins, CI/CD

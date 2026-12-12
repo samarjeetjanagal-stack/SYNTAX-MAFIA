@@ -1,0 +1,20 @@
+Juno Dummyfeld
+juno.dummyfeld@example.com
++1-555-0168
+Hill Valley (fictional)
+
+SUMMARY
+Backend engineer with 5 years of Python, FastAPI and PostgreSQL.
+
+EXPERIENCE
+Backend Engineer | Massive Dynamic Fictional | Jan 2021 - Present
+- Built FastAPI REST APIs on PostgreSQL with Docker
+- Added Redis caching and CI/CD with GitHub Actions
+Software Engineer | Oscorp Make-Believe | Jan 2019 - Dec 2020
+- Developed Python services and REST APIs
+
+EDUCATION
+B.S. in Computer Science, Fictional Polytechnic, 2018
+
+SKILLS
+Python, FastAPI, PostgreSQL, REST APIs, Docker, Redis, CI/CD

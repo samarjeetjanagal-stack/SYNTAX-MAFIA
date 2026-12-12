@@ -50,7 +50,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ASCEND - Multi-Agent Candidate Evaluation", version=VERSION, lifespan=lifespan)
-s = get_settings()
+s = get_settings()  # read at import for middleware; routes call get_settings()
 app.add_middleware(
     CORSMiddleware, allow_origins=list(s.cors_origins), allow_methods=["*"], allow_headers=["*"], allow_credentials=False
 )

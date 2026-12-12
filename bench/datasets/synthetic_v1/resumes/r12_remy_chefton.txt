@@ -1,0 +1,23 @@
+Remy Chefton
+remy.chefton@example.com
++1-555-0164
+Ratatouille Town (fictional)
+
+SUMMARY
+Head chef of 10 years retraining as a software developer through a coding bootcamp.
+
+EXPERIENCE
+Head Chef | Le Fictional Bistro | Apr 2014 - Mar 2024
+- Ran a kitchen team of 12 and managed food costs and supplier orders
+- Tracked inventory and menu costing in Excel
+Coding Bootcamp Student | Pretend Code Academy | Apr 2024 - Oct 2024
+- Built a recipe scaling web app with Python and Flask
+
+EDUCATION
+Diploma in Culinary Arts, Imaginary Culinary Institute, 2013
+
+SKILLS
+Python, Flask, HTML, CSS, Excel
+
+CERTIFICATIONS
+Food Safety Manager Certification, Fictional Health Board, 2019

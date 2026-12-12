@@ -1,0 +1,24 @@
+Tessa Sampleton
+tessa.sampleton@example.com
++1-555-0150
+Metropolis (fictional)
+
+SUMMARY
+Senior backend developer, 6 years with Python, Django and PostgreSQL.
+
+EXPERIENCE
+Senior Python Developer | Umbrella Make-Believe Co | Jan 2022 - Present
+- Own the Django REST APIs for billing, backed by PostgreSQL
+- Containerised all services with Docker and deployed to Kubernetes
+- Set up CI/CD with GitLab CI and added Redis job queues
+Python Developer | Hooli Fictional | Feb 2019 - Dec 2021
+- Built REST APIs in Python and Flask, migrated to Django
+- Wrote PostgreSQL migrations and Docker compose setups
+Junior Developer | Vandelay Pretend Industries | Jun 2017 - Jan 2019
+- Maintained Python scripts and SQL reports
+
+EDUCATION
+BSc Computer Science, University of Nowhere, 2017
+
+SKILLS
+Python, Django, Flask, PostgreSQL, REST APIs, Docker, Kubernetes, Redis, CI/CD, SQL

@@ -31,7 +31,7 @@ class AgentMessage(StrictModel):
     task_id: str
     sender: str
     recipient: str
-    kind: Literal["task", "result", "error", "qa_feedback", "correction"]
+    kind: Literal["task", "result", "error", "qa_feedback", "correction", "message", "warning", "finding"]
     payload_type: str
     payload: Dict[str, Any] = Field(default_factory=dict)
     created_at: str
