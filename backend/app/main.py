@@ -784,5 +784,8 @@ if s.serve_frontend and DIST.exists():
             raise HTTPException(404, "not found")
         target = (DIST / full_path).resolve()
         if full_path and target.is_file() and DIST.resolve() in target.parents:
-            return FileResponse(target)
-        return FileResponse(DIST / "index.html")
+            # Vite puts a content hash in every file under assets/, so those can be cached forever
+            immutable = full_path.startswith("assets/")
+            return FileResponse(target, headers={"Cache-Control": "public, max-age=31536000, immutable" if immutable else "no-cache"})
+        # index.html names the current hashed bundle: always revalidate, or a redeploy keeps serving the old UI
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
