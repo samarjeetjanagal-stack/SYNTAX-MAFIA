@@ -609,7 +609,7 @@ def generate(out_dir: Path, seed: int = 7) -> dict:
     for rec, suf in zip(RECORDS, suffixes):
         rec = dict(rec)
         if "phone" not in rec:
-            rec["phone"] = f"+1-555-01{suf % 100:02d}"
+            rec["phone"] = f"+1 (202) 555-01{suf % 100:02d}"
         path = out_dir / "resumes" / (rec["stem"] + EXT[rec["fmt"]])
         if rec["fmt"] == "txt":
             write_txt(rec, path)

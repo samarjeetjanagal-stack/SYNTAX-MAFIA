@@ -147,7 +147,7 @@ def test_dataset_labels_are_consistent():
         assert 0 <= lab["relevance_grade"] <= 3
         assert set(lab["demonstrated_skills"]) <= set(lab["skills"])
         if lab["phone"]:
-            assert lab["phone"].startswith("+1-555-01")
+            assert lab["phone"].startswith("+1 (202) 555-01")
         assert lab["email"].endswith("@example.com")
 
 

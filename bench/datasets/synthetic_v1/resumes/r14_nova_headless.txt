@@ -1,6 +1,6 @@
 Nova Headless
 nova.headless@example.com
-+1-555-0104
++1 (202) 555-0104
 Mayberry (fictional)
 
 Backend developer with 6 years of Python, Django and Docker.

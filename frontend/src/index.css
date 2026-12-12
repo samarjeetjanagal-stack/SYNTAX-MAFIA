@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-950 text-ink-100 font-sans antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(198, 242, 78, 0.06), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(198, 242, 78, 0.35);
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-ink-700/80 bg-ink-900/80 backdrop-blur-sm;
+  }
+  .panel-pad {
+    @apply p-5;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-lg border border-ink-600 bg-ink-800 px-3.5 py-2 text-sm font-medium text-ink-100 transition hover:border-ink-400 hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-lg bg-lime px-3.5 py-2 text-sm font-semibold text-ink-950 transition hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-ink-300 transition hover:bg-ink-800 hover:text-ink-100;
+  }
+  .input {
+    @apply w-full rounded-lg border border-ink-600 bg-ink-850 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-400 focus:border-lime focus:outline-none;
+  }
+  .label {
+    @apply text-[11px] font-medium uppercase tracking-[0.14em] text-ink-300;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium;
+  }
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base th {
+    @apply border-b border-ink-700 px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-ink-300;
+  }
+  .table-base td {
+    @apply border-b border-ink-800 px-3 py-2.5 align-middle;
+  }
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #2a3240;
+  border-radius: 8px;
+}
+
+/* 3D constellation spin (disabled for reduced motion) */
+@keyframes constellation-spin {
+  from {
+    transform: rotateX(-14deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-14deg) rotateY(360deg);
+  }
+}
+.constellation-spin {
+  animation: constellation-spin 36s linear infinite;
+}
+@keyframes counter-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constellation-spin {
+    animation: none !important;
+    transform: rotateX(-10deg) rotateY(20deg);
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.constellation-counter {
+  animation: counter-spin 36s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .constellation-counter {
+    animation: none !important;
+    transform: rotateY(-20deg);
+  }
+}
