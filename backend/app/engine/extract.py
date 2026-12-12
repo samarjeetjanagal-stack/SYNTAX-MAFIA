@@ -314,10 +314,16 @@ def _experience(c: _Ctx, groups: List[List[int]], require_dates: bool = False) -
             blocks.append(cur)
     for blk in blocks:
         header_idx: List[int] = []
+        header_parts = 0
         for i in blk:
             if not _is_header_like(c.texts[i]) or len(header_idx) >= 3:
                 break
+            # a header is complete once it holds the dates and at least title + company; later short lines are the
+            # role body (DOCX bullets carry no bullet character, so they look header-like)
+            if header_idx and header_parts >= 2 and any(dates.find_date_ranges(c.texts[j]) for j in header_idx):
+                break
             header_idx.append(i)
+            header_parts += len([p for p in _split_parts(_strip_dates(c.texts[i]) or "") if p])
         rng = None
         for i in header_idx or blk:
             r = dates.find_date_ranges(c.texts[i])

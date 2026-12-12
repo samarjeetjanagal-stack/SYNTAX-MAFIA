@@ -31,6 +31,8 @@ class SkillEntry:
     related: Set[str] = field(default_factory=set)
     case_sensitive: List[str] = field(default_factory=list)
     ambiguous: bool = False
+    # context regexes: a mention whose surrounding text matches one is not this skill ("Head Chef" is not Chef Infra)
+    exclude: List["re.Pattern[str]"] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -57,6 +59,7 @@ class Taxonomy:
                 related=set(s.get("related", [])),
                 case_sensitive=list(s.get("cs", [])),
                 ambiguous=bool(s.get("ambiguous", False)),
+                exclude=[re.compile(x, re.IGNORECASE) for x in s.get("exclude", [])],
             )
         # make `related` symmetric
         for sid, e in list(self.skills.items()):
@@ -128,7 +131,14 @@ class Taxonomy:
             for m in self._cs_re.finditer(text):
                 sid = self._cs_map[m.group(1)]
                 found.append(Mention(sid, m.group(1), m.start(), m.end(), True, True))
-        return found
+        return [m for m in found if not self._excluded(m, norm if not m.case_sensitive_hit else text)]
+
+    def _excluded(self, m: "Mention", src: str) -> bool:
+        e = self.skills.get(m.skill_id)
+        if not e or not e.exclude:
+            return False
+        window = src[max(0, m.start - 40): m.end + 40]
+        return any(rx.search(window) for rx in e.exclude)
 
     # ---------------------------------------------------------------- relation
     def relation(self, required: str, candidate: str) -> Optional[str]:

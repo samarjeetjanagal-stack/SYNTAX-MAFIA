@@ -1084,14 +1084,13 @@
    "id": "ansible",
    "name": "Ansible",
    "cat": "iac",
-   "aliases": [
-    "chef",
-    "puppet"
-   ],
+   "aliases": [],
    "related": [
-    "terraform",
+    "chef",
+    "devops",
     "linux",
-    "devops"
+    "puppet",
+    "terraform"
    ]
   },
   {
@@ -2469,6 +2468,52 @@
    "related": [
     "communication",
     "problem_solving"
+   ]
+  },
+  {
+   "id": "chef",
+   "name": "Chef",
+   "cat": "iac",
+   "aliases": [
+    "chef infra",
+    "opscode chef",
+    "chef cookbooks"
+   ],
+   "cs": [
+    "Chef"
+   ],
+   "related": [
+    "ansible",
+    "puppet",
+    "devops"
+   ],
+   "ambiguous": true,
+   "exclude": [
+    "\\b(head|sous|executive|pastry|line|private|personal|commis|junior|senior|master|celebrity|chief)\\s+chef\\b",
+    "\\bchef\\s+(de|du|of|at|in)\\b",
+    "\\b(kitchen|restaurant|bistro|culinary|cuisine|menu|cook)\\b"
+   ]
+  },
+  {
+   "id": "puppet",
+   "name": "Puppet",
+   "cat": "iac",
+   "aliases": [
+    "puppet enterprise",
+    "puppetlabs"
+   ],
+   "cs": [
+    "Puppet"
+   ],
+   "related": [
+    "ansible",
+    "chef",
+    "devops"
+   ],
+   "ambiguous": true,
+   "exclude": [
+    "\\bpuppet\\s+(show|theatre|theater|master|maker|making)\\b",
+    "\\b(theatre|theater)\\b"
    ]
   }
  ]
