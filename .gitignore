@@ -13,3 +13,5 @@ frontend/dist/
 .env.*
 !.env.example
 *.log
+# CLI output
+out/

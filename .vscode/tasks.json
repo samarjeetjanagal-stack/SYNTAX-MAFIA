@@ -1,0 +1,86 @@
+{
+  // Terminal > Run Task...  (Ctrl+Shift+P > "Tasks: Run Task")
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup: install everything",
+      "detail": "Create backend/.venv, install Python packages, install frontend packages, build the UI (run once)",
+      "type": "shell",
+      "windows": {
+        "command": "if (-not (Test-Path backend/.venv)) { py -3.12 -m venv backend/.venv; if (-not $?) { python -m venv backend/.venv } }; backend/.venv/Scripts/python -m pip install -r backend/requirements.txt; Set-Location frontend; npm install; npm run build",
+        "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] } }
+      },
+      "linux": { "command": "test -d backend/.venv || python3 -m venv backend/.venv; backend/.venv/bin/pip install -r backend/requirements.txt && cd frontend && npm install && npm run build" },
+      "osx": { "command": "test -d backend/.venv || python3 -m venv backend/.venv; backend/.venv/bin/pip install -r backend/requirements.txt && cd frontend && npm install && npm run build" },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build frontend",
+      "detail": "Type-check and build the React UI into frontend/dist (served by the backend on :8000)",
+      "type": "npm",
+      "script": "build",
+      "path": "frontend",
+      "group": "build",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Run app (backend + UI on :8000)",
+      "detail": "FastAPI backend serving the built UI - open http://localhost:8000",
+      "type": "process",
+      "command": "${config:python.defaultInterpreterPath}",
+      "args": ["-m", "uvicorn", "app.main:app", "--port", "8000"],
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "dependsOn": "Build frontend",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^(ERROR):\\s+(.*)$", "severity": 1, "message": 2 },
+        "background": { "activesBegins": true, "beginsPattern": "Started server process|Will watch", "endsPattern": "Uvicorn running on" }
+      }
+    },
+    {
+      "label": "Frontend dev server (hot reload, :5173)",
+      "detail": "Vite dev server; /api is proxied to the backend on :8000",
+      "type": "npm",
+      "script": "dev",
+      "path": "frontend",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^\\s*(error)\\s+(.*)$", "severity": 1, "message": 2 },
+        "background": { "activesBegins": true, "beginsPattern": "vite|VITE", "endsPattern": "ready in|Local:" }
+      }
+    },
+    {
+      "label": "Run tests",
+      "detail": "All backend tests (unit, end-to-end, CLI)",
+      "type": "process",
+      "command": "${config:python.defaultInterpreterPath}",
+      "args": ["-m", "pytest", "-q"],
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run benchmark",
+      "detail": "Score the pipeline on the labelled synthetic dataset -> bench/results/latest.md",
+      "type": "process",
+      "command": "${config:python.defaultInterpreterPath}",
+      "args": ["bench/run_benchmark.py", "--llm", "none"],
+      "options": { "cwd": "${workspaceFolder}", "env": { "REFERENCE_DATE": "2026-12-01", "LLM_PROVIDER": "none" } },
+      "problemMatcher": []
+    },
+    {
+      "label": "Screen resumes (CLI) + rerank",
+      "detail": "Run all 8 agents on the sample resumes, then re-rank with changed requirements -> out/",
+      "type": "process",
+      "command": "${config:python.defaultInterpreterPath}",
+      "args": ["-m", "app.cli", "screen",
+               "--job", "../examples/job_description.txt",
+               "--resumes", "../bench/datasets/synthetic_v1/resumes",
+               "--out", "../out",
+               "--rerank-with", "../examples/job_changed_requirements.txt"],
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  // Run and Debug (Ctrl+Shift+D): pick a configuration, press F5. Breakpoints work in all of them.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ASCEND: app (backend + UI on :8000)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${config:python.defaultInterpreterPath}",
+      "preLaunchTask": "Build frontend",
+      "justMyCode": true,
+      "serverReadyAction": { "pattern": "Uvicorn running on (https?://\\S+)", "uriFormat": "%s", "action": "openExternally" }
+    },
+    {
+      "name": "ASCEND: backend API only (use with frontend dev server)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${config:python.defaultInterpreterPath}",
+      "env": { "SERVE_FRONTEND": "0" },
+      "justMyCode": true
+    },
+    {
+      "name": "ASCEND: screen resumes (CLI) + rerank",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.cli",
+      "args": ["screen",
+               "--job", "../examples/job_description.txt",
+               "--resumes", "../bench/datasets/synthetic_v1/resumes",
+               "--out", "../out",
+               "--rerank-with", "../examples/job_changed_requirements.txt"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${config:python.defaultInterpreterPath}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "ASCEND: benchmark",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/bench/run_benchmark.py",
+      "args": ["--llm", "none"],
+      "cwd": "${workspaceFolder}",
+      "python": "${config:python.defaultInterpreterPath}",
+      "env": { "REFERENCE_DATE": "2026-12-01", "LLM_PROVIDER": "none" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "ASCEND: all tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${config:python.defaultInterpreterPath}",
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ],
+  "compounds": [
+    {
+      "name": "ASCEND: full stack with hot reload (:5173)",
+      "configurations": ["ASCEND: backend API only (use with frontend dev server)"],
+      "preLaunchTask": "Frontend dev server (hot reload, :5173)",
+      "stopAll": true
+    }
+  ]
+}

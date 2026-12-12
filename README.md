@@ -81,6 +81,24 @@ reportlab · rapidfuzz — React 18 · TypeScript · Vite · Tailwind CSS ·
 framer-motion (CSS-3D tilt / flip / carousel / parallax effects).
 LLM (optional): Anthropic Claude (`claude-opus-5-5`) or any local Ollama model.
 
+## Run in VS Code
+
+Open the `SYNTAX-MAFIA` folder in VS Code (File > Open Folder), accept the recommended extensions, then:
+
+1. **First time only:** `Terminal > Run Task... > Setup: install everything` (creates `backend/.venv`, installs Python
+   and Node packages, builds the UI). VS Code then uses `backend/.venv` as the Python interpreter automatically.
+2. **Run and Debug** (Ctrl+Shift+D), choose a configuration and press **F5**. Breakpoints work in all of them.
+
+| Configuration | What it does |
+|---|---|
+| ASCEND: app (backend + UI on :8000) | builds the UI, starts the API and opens http://localhost:8000 |
+| ASCEND: full stack with hot reload (:5173) | API on :8000 + Vite dev server on :5173 for UI editing |
+| ASCEND: screen resumes (CLI) + rerank | runs all 8 agents on the sample resumes, re-ranks with changed requirements, writes `out/` |
+| ASCEND: benchmark | scores the pipeline on the labelled dataset, writes `bench/results/latest.md` |
+| ASCEND: all tests | runs every backend test (also available in the Testing panel) |
+
+The same actions are under `Terminal > Run Task...` (Run app, Run tests, Run benchmark, Screen resumes, Build frontend).
+
 ## Quick start
 
 ```bash
