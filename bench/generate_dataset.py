@@ -494,7 +494,7 @@ def flat_lines(rec: dict) -> List[str]:
 
 
 def write_txt(rec: dict, path: Path) -> None:
-    path.write_text("\n".join(flat_lines(rec)).rstrip() + "\n", encoding="utf-8")
+    path.write_text("\n".join(flat_lines(rec)).rstrip() + "\n", encoding="utf-8", newline="\n")
 
 
 def write_pdf(rec: dict, path: Path, layout: str) -> None:
@@ -640,7 +640,7 @@ def generate(out_dir: Path, seed: int = 7) -> dict:
         shutil.rmtree(out_dir)
     for sub in ("jobs", "resumes", "labels"):
         (out_dir / sub).mkdir(parents=True, exist_ok=True)
-    (out_dir / "jobs" / "backend_python.txt").write_text(JOB_TEXT, encoding="utf-8")
+    (out_dir / "jobs" / "backend_python.txt").write_text(JOB_TEXT, encoding="utf-8", newline="\n")
     job_label = {
         "_provenance": PROVENANCE,
         "title": JOB_TITLE,
@@ -652,7 +652,7 @@ def generate(out_dir: Path, seed: int = 7) -> dict:
         "degree_level": "bachelors",
         "preferred_certifications": ["AWS Certified Solutions Architect"],
     }
-    (out_dir / "labels" / "job_backend_python.json").write_text(json.dumps(job_label, indent=2), encoding="utf-8")
+    (out_dir / "labels" / "job_backend_python.json").write_text(json.dumps(job_label, indent=2), encoding="utf-8", newline="\n")
     suffixes = rng.sample(range(100, 200), len(RECORDS))
     files = ["jobs/backend_python.txt", "labels/job_backend_python.json"]
     for rec, suf in zip(RECORDS, suffixes):
@@ -667,7 +667,7 @@ def generate(out_dir: Path, seed: int = 7) -> dict:
         else:
             write_docx(rec, path, table=rec["fmt"] == "docx_table")
         label = make_label(rec)
-        (out_dir / "labels" / f"{rec['stem']}.json").write_text(json.dumps(label, indent=2), encoding="utf-8")
+        (out_dir / "labels" / f"{rec['stem']}.json").write_text(json.dumps(label, indent=2), encoding="utf-8", newline="\n")
         files += [f"resumes/{path.name}", f"labels/{rec['stem']}.json"]
     manifest = {
         "dataset": DATASET,
@@ -678,11 +678,12 @@ def generate(out_dir: Path, seed: int = 7) -> dict:
         "job": {"title": JOB_TITLE, "file": "jobs/backend_python.txt", "label": "labels/job_backend_python.json"},
         "files": files,
     }
-    (out_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (out_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
     (out_dir / "README.md").write_text(
         f"# {DATASET} (SYNTHETIC)\n\n**Not organiser ground truth.** Provenance: {PROVENANCE}.\n\n"
         "Regenerate with `backend/.venv/Scripts/python bench/generate_dataset.py`. See `bench/README.md`.\n",
         encoding="utf-8",
+        newline="\n",
     )
     return manifest
 

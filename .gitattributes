@@ -1,0 +1,6 @@
+# The benchmark dataset is checked byte-for-byte against the generator in CI: keep LF everywhere.
+bench/datasets/**/*.txt  text eol=lf
+bench/datasets/**/*.json text eol=lf
+bench/datasets/**/*.md   text eol=lf
+bench/datasets/**/*.pdf  binary
+bench/datasets/**/*.docx binary
