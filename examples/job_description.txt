@@ -1,0 +1,28 @@
+Senior Backend Engineer (Python)
+Fictional Example Labs - Remote (synthetic job description for benchmarking)
+
+About the role
+We are looking for a Senior Backend Engineer to design, build and operate the services behind our data platform.
+
+Responsibilities
+- Design and build scalable backend services and REST APIs
+- Own data models and query performance in PostgreSQL
+- Containerise and deploy services with Docker
+- Review code, mentor engineers and improve engineering practices
+
+Requirements (must have)
+- 5+ years of professional software development experience
+- Strong proficiency in Python
+- Experience with Django or FastAPI
+- Solid experience with PostgreSQL
+- Designing and building REST APIs
+- Hands-on experience with Docker
+- Bachelor's degree in Computer Science or a related field
+
+Nice to have
+- Kubernetes
+- AWS
+- Redis
+- Kafka
+- CI/CD pipelines
+- AWS Certified Solutions Architect or a similar cloud certification

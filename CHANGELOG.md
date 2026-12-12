@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.0 — 2026-12-12
+
+### Added
+- `python -m app.cli screen`: runs the full pipeline on any resume folder + job description and writes ranking,
+  structured profiles, skill matches, missing-information list and reports; `--rerank-with` covers the
+  "changing requirements" scenario with `rank_changes.csv`.
+- Problem-statement compliance table in the README; `examples/` job description and changed-requirements job.
+- Regression tests for every confirmed review finding (`tests/test_review_fixes.py`) and the CLI (`tests/test_cli.py`).
+
+### Fixed
+- Non-software "engineer"/"architect" titles (civil, sound, sales, building...) counted as software experience.
+- Certification matching: role and level words must agree (Associate does not meet Professional), exam codes
+  (SAA-C03, AZ-104, CKA...) recognised, "similar certification" only from its own clause and vendor, resume lines
+  that merely mention a certification (or "preparing for") no longer count as holding it.
+- Certification clauses in a job description no longer drop the other skills in the same clause.
+- Education is found in resumes without section headings; DOCX role headers; Chef/Puppet are not Ansible.
+- Benchmark Lab cards showed "not measured" for measured metrics; index.html is no longer cached stale.
+
+### Benchmark (synthetic labels, not organiser ground truth)
+- Extraction field accuracy 0.949 → 0.995; gap detection F1 0.990 → 0.995 (like-for-like from round 1: 0.798).
+
 ## 1.1.0 — 2026-12-12
 
 ### Fixed
@@ -16,7 +37,7 @@
 - GitHub Actions CI: tests, dataset reproducibility, benchmark regression gate, frontend build.
 
 ### Benchmark
-- Gap detection F1 0.690 → 0.990; extraction field accuracy 0.931 → 0.949; NDCG@10 0.941 → 0.970;
+- Gap detection F1 0.690 → 0.990 (mixes a label expansion; like-for-like 0.798 → 0.990); extraction field accuracy 0.931 → 0.949; NDCG@10 0.941 → 0.970;
   pairwise accuracy 0.910 → 0.944.
 
 ## 1.0.0 — 2026-12-12

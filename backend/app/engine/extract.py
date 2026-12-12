@@ -388,9 +388,25 @@ def _degree(t: str) -> Optional[Tuple[str, re.Match]]:
     return None
 
 
+def _loose_education_lines(c: _Ctx) -> List[List[int]]:
+    """Resumes without an education heading: a line that names a degree AND an institution or a year, outside every
+    other section's used lines, is an education entry ("B.S. in Computer Science, Fictional Coast University, 2018")."""
+    out: List[List[int]] = []
+    for i, t in enumerate(c.texts):
+        if i in c.used or i in c.headings or i in c.protected or i in c.injection:
+            continue
+        if c.sec_of.get(i) not in ("header", "other", "summary", None):
+            continue
+        t2 = strip_bullet(t)
+        if _degree(t2) and (INSTITUTION_RE.search(t2) or dates.find_single_dates(t2)) and len(t2.split()) <= 20:
+            out.append([i])
+    return out
+
+
 def _education(c: _Ctx) -> List[EducationEntry]:
     out: List[EducationEntry] = []
-    for idx in c.section_lines("education"):
+    sections = c.section_lines("education") or _loose_education_lines(c)
+    for idx in sections:
         groups: List[List[int]] = []
         cur: List[int] = []
         cur_deg = cur_inst = False

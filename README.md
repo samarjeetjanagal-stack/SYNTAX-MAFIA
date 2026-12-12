@@ -9,6 +9,42 @@ explainable rankings that update instantly when requirements or weights change.
 > Decision support only. Rankings are recommendations for a human recruiter;
 > no protected characteristics are extracted or used.
 
+## Problem statement compliance (VertechX 14.0 · AI Agent Arena)
+
+| Problem statement item | Where it is met | How to check |
+|---|---|---|
+| Multi-agent system screening resumes against a job description | 8 agents + DAG orchestrator (`backend/app/agents`, `backend/app/orchestrator`) | Agent execution page, or `run.json` from the CLI |
+| Extract structured information | Resume Intelligence agent: contact, education, roles + dates, skills, certifications, each linked to its source line | `out/candidates/<resume>.json` |
+| Match skills to job requirements | Job Requirement + Contextual Skill Matching agents (exact / synonym / related / transferable, evidence line per match) | `out/skill_matches.csv` |
+| **Ranking Agent** – generate candidate rankings | `candidate_ranking` agent: weighted, explainable score, mandatory-requirement policy, deterministic tie-break | `out/ranking.csv`, Rankings page |
+| **Report Agent** – generate evaluation reports | `evaluation_report` agent: one evidence-cited report per candidate (MD / PDF / JSON), verified by the QA agent | `out/reports/`, Reports page |
+| 10–20 sample resumes | 16 resumes (PDF, DOCX, TXT) in `bench/datasets/synthetic_v1/resumes` | Load demo dataset |
+| One job description | `examples/job_description.txt` (= the demo job) | Job workspace |
+| Candidates with missing information | r09 (no dates), r10 (year-only dates), r11 (no phone, incomplete certification), r14 (no section headings), r15 (unclear degree) | `out/missing_information.csv`, Gaps panel on each candidate |
+| Candidates with irrelevant experience | r12 head chef, r13 maths teacher (ranked last; experience counted as 0 relevant years) | Rankings page |
+| Change job requirements and re-rank | Editing requirements, the description or the weights creates a new version; the run reuses cached agent outputs and shows rank movement | `--rerank-with examples/job_changed_requirements.txt` → `out/rerank/rank_changes.csv`; Dynamic evaluation page |
+
+| Judging criterion | Our output | Self-measured on the synthetic set (not organiser ground truth) |
+|---|---|---|
+| 1. Information extraction accuracy | `candidates/*.json` | field accuracy 0.995, skill F1 0.996 |
+| 2. Skill matching precision / recall | `skill_matches.csv` | exact-match P/R/F1 1.00 / 1.00 / 1.00 |
+| 3. Ranking accuracy vs reference ranking | `ranking.csv` | NDCG@10 0.970, Spearman 0.881, pairwise 0.944 |
+| 4. Missing information detection | `missing_information.csv` + gap reports | gap detection F1 0.995 |
+| 5. Correctness of final reports | `reports/` | final QA pass rate 1.00 (every claim re-checked against the data and the ranking) |
+
+### Scoring against organiser ground truth (one command)
+
+```bash
+cd backend
+python -m app.cli screen --job <job.txt> --resumes <folder of resumes> --out ../out \
+    --rerank-with <changed_job.txt>        # optional: the "changing requirements" scenario
+```
+
+Writes `ranking.csv`, `candidates/*.json`, `skill_matches.csv`, `missing_information.csv`, `reports/*.md|pdf`,
+`job_requirements.json`, `run.json` and (with `--rerank-with`) `rerank/` + `rank_changes.csv`. Fully deterministic by
+default (`--llm none`); `--llm auto|ollama|anthropic` adds verified LLM assistance. Organiser labels can also be scored
+directly: put them in `bench/ground_truth/organiser/` and run `python bench/run_benchmark.py --dataset organiser`.
+
 ## Core capabilities
 
 | Need | How ASCEND does it |

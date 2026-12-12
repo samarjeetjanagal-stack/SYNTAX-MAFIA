@@ -62,6 +62,22 @@ _CERT_ACRONYMS = re.compile(
     r"(?<![A-Za-z])(PMP|CSM|CSPO|CKA|CKAD|CKS|CISSP|CISA|CISM|CEH|CCNA|CCNP|CCIE|CPA|CFA|ACCA|ITIL|PRINCE2|OSCP|SAFe|TOGAF|Security\+|Network\+|CompTIA A\+)(?![A-Za-z])"
 )
 _CERT_WORD = re.compile(r"\bcertifi(?:ed|cation|cations)\b", re.I)
+# certification wording removed before skill extraction: "CKA certification", "AWS Certified Solutions Architect",
+# "or a similar cloud certification" name credentials, not skills; the rest of the clause still yields skills
+_CERT_SPAN_RES = [
+    re.compile(r"\b(?:or\s+)?(?:an?\s+)?(?:similar|equivalent|comparable|related|other|relevant)\s+(?:[\w/+-]+\s+){0,3}certifi\w*", re.I),
+    re.compile(r"(?:\b[A-Z][\w+#.&-]*\s+){1,3}[Cc]ertified(?:\s+[A-Z][\w+#.&-]*){0,5}"),
+    re.compile(r"(?:\b[\w+#.&-]+\s+){1,2}certifications?\b", re.I),
+]
+
+
+def _without_cert_phrases(clause: str) -> str:
+    out = _CERT_ACRONYMS.sub(" ", clause)
+    for rx in _CERT_SPAN_RES:
+        out = rx.sub(" ", out)
+    return out
+
+
 _CERT_PHRASE = re.compile(
     r"((?:[A-Z][\w+#.&-]*\s+){0,5}[Cc]ertifi(?:ed|cation)(?:\s+(?:in\s+)?[A-Z][\w+#.&-]*){0,5})"
 )
@@ -301,8 +317,8 @@ def analyze_job(job_input: JobInput) -> JobProfile:
             prio = _line_priority(clause, ln.section, has_mand)
             # ---- skills (a certification clause names a credential, not a skill requirement:
             # "AWS Certified Solutions Architect or a similar cloud certification" must not add "cloud computing")
-            is_cert_clause = bool(_CERT_WORD.search(clause))
-            for grp in ([] if is_cert_clause else _groups(clause, _mentions(clause))):
+            skill_text = _without_cert_phrases(clause)
+            for grp in _groups(skill_text, _mentions(skill_text)) if skill_text.strip() else []:
                 key = grp[0]
                 existing = skill_reqs.get(key)
                 if existing is None:

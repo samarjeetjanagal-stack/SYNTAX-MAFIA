@@ -1,0 +1,18 @@
+Senior Backend Engineer (Python) - revised requirements
+Fictional Example Labs - Remote (synthetic job description for benchmarking)
+
+About the role
+The role now owns our cloud deployment as well as backend services.
+
+Requirements (must have)
+- 3+ years of professional software development experience
+- Strong proficiency in Python
+- Hands-on experience with Docker
+- Kubernetes in production
+- AWS
+
+Nice to have
+- Django or FastAPI
+- PostgreSQL
+- Redis
+- CI/CD pipelines

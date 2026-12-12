@@ -33,11 +33,34 @@ _PRESENT = {"present", "current", "currently", "now", "ongoing", "today", "till 
 # software-development role family: a role with such a title is professional software experience even when its
 # bullets name no specific technology (e.g. "Software Engineer - developed internal web applications")
 _DEV_TITLE = re.compile(
-    r"\b(software|developer|programmer|engineer|engineering|devops|sre|full[- ]?stack|back[- ]?end|front[- ]?end|"
-    r"web|platform|architect)\b", re.IGNORECASE)
+    r"\b(software|developer|programmer|coder|devops|sre|site reliability|full[- ]?stack|back[- ]?end|front[- ]?end)\b|"
+    r"\b(?:software|backend|back-end|frontend|front-end|platform|cloud|data|ml|machine learning|ai|devops|infrastructure|"
+    r"systems|application|security|qa|test|mobile|ios|android|python|java|solutions|web|integration|api)\s+"
+    r"(?:engineer|architect|engineering)\b",
+    re.IGNORECASE)
 _NON_PRO_TITLE = re.compile(r"\b(student|bootcamp|learner|volunteer)\b", re.IGNORECASE)
-_SIMILAR_OK = re.compile(r"\b(or (?:an? )?(?:similar|equivalent|comparable|related)|or equivalent)\b", re.IGNORECASE)
-_CLOUD_CERT_FAMILY = {"aws", "amazon", "azure", "microsoft", "gcp", "google", "cloud", "kubernetes", "cka", "ckad"}
+# "X or a similar/equivalent ... certification" in the certification's own clause
+_SIMILAR_OK = re.compile(r"\bor\s+(?:an?\s+)?(?:similar|equivalent|comparable)\b[^;.]{0,40}?\bcertifi", re.IGNORECASE)
+_CLOUD_CERT_FAMILY = {"aws", "amazon", "azure", "gcp", "kubernetes", "cka", "ckad", "cks"}
+_CERT_LEVELS = {"fundamentals": 0, "practitioner": 0, "foundation": 0, "associate": 1, "professional": 2,
+                "expert": 3, "specialty": 3}
+_CERT_ROLES = {"architect", "developer", "engineer", "administrator", "sysops", "data", "security", "network",
+               "devops", "analyst", "specialist", "consultant", "machine", "database", "networking"}
+_CERT_ALIASES = [  # exam codes / abbreviations -> full names (appended to the candidate text before matching)
+    (r"\bsaa(?:-c0\d)?\b", "aws certified solutions architect associate"),
+    (r"\bsap(?:-c0\d)\b", "aws certified solutions architect professional"),
+    (r"\bclf(?:-c0\d)?\b", "aws certified cloud practitioner"),
+    (r"\bdva(?:-c0\d)?\b", "aws certified developer associate"),
+    (r"\bsoa(?:-c0\d)?\b", "aws certified sysops administrator associate"),
+    (r"\baz-900\b", "microsoft azure fundamentals"),
+    (r"\baz-104\b", "microsoft azure administrator associate"),
+    (r"\baz-204\b", "microsoft azure developer associate"),
+    (r"\baz-305\b", "microsoft azure solutions architect expert"),
+    (r"\bcka\b", "certified kubernetes administrator"),
+    (r"\bckad\b", "certified kubernetes application developer"),
+]
+_NOT_HELD = re.compile(r"\b(preparing|pursuing|studying|in progress|working towards|planned|expected)\b", re.IGNORECASE)
+_CERT_CUE = re.compile(r"\b(certifi\w*|certificate|credential)\b", re.IGNORECASE)
 _YEARS_CLAIM = re.compile(r"(\d{1,2}(?:\.\d)?)\s*\+\s*(?:years|yrs)", re.IGNORECASE)
 
 
@@ -216,14 +239,37 @@ def _cert_key(s: str) -> str:
     return " ".join(t for t in tokens(s) if t not in _CERT_STOP)
 
 
+def _expand_aliases(text: str) -> str:
+    extra = [full for rx, full in _CERT_ALIASES if re.search(rx, text, re.IGNORECASE)]
+    return " ".join([text, *extra])
+
+
 def _cert_matches(key: str, candidate: str) -> bool:
-    """token_set_ratio alone scores a bare subset ("AWS") 100 against "AWS Solutions Architect";
-    also require that most of the required certification's own words are present."""
+    """Same certification? token_set_ratio alone scores a bare subset ("AWS") 100 against "AWS Solutions Architect",
+    so also require (a) most of the required words, (b) every role word of the requirement (Azure *Administrator* is not
+    Azure *Developer*), (c) the candidate's level to be at least the required level (Associate does not meet Professional)."""
     if not candidate:
         return False
+    candidate = _expand_aliases(candidate)
     kt, ct = set(tokens(key)), set(tokens(candidate))
-    coverage = len(kt & ct) / max(1, len(kt))
-    return coverage >= 0.75 and fuzz.token_set_ratio(key, candidate) >= 80
+    if len(kt & ct) / max(1, len(kt)) < 0.75:
+        return False
+    if not (kt & _CERT_ROLES) <= ct:
+        return False
+    k_lv = [_CERT_LEVELS[t] for t in kt if t in _CERT_LEVELS]
+    c_lv = [_CERT_LEVELS[t] for t in ct if t in _CERT_LEVELS]
+    if k_lv and (not c_lv or max(c_lv) < max(k_lv)):
+        return False
+    return fuzz.token_set_ratio(key, candidate) >= 80
+
+
+def _cert_clause(req: Requirement) -> str:
+    """The clause of the job description that names this certification (not the whole line)."""
+    for e in req.evidence:
+        for part in re.split(r";|\.\s|\s+[–—]\s+", e.text):
+            if normalize(req.label)[:12] in normalize(part):
+                return part
+    return req.label
 
 
 def _cert_check(req: Requirement, analysis: ResumeAnalysis) -> RequirementCheck:
@@ -235,7 +281,11 @@ def _cert_check(req: Requirement, analysis: ResumeAnalysis) -> RequirementCheck:
                 detail=f"certification '{c.name}' matches {req.label}", score=1.0, evidence=dedupe_evidence(c.evidence),
             )
     lines = analysis.document.lines
+    cert_lines = {i for sec in analysis.profile.sections if sec.name == "certifications"
+                  for i in range(sec.line_start, sec.line_end + 1)}
     for ln in lines:
+        if _NOT_HELD.search(ln.text) or not (ln.index in cert_lines or _CERT_CUE.search(ln.text)):
+            continue
         lk = _cert_key(ln.text)
         if lk and len(lk) >= 3 and _cert_matches(key, lk):
             ev = make_evidence(lines, ln.index, doc_id=analysis.document.document_id)
@@ -244,11 +294,11 @@ def _cert_check(req: Requirement, analysis: ResumeAnalysis) -> RequirementCheck:
                 detail=f"document line mentions {req.label}", score=1.0, evidence=[ev],
             )
     # "X or a similar cloud certification": a certification from the same vendor / cloud family partially meets it
-    req_text = " ".join(e.text for e in req.evidence)
-    if _SIMILAR_OK.search(req_text):
-        family = (set(tokens(req.label)) | set(tokens(req_text))) & _CLOUD_CERT_FAMILY
+    clause = _cert_clause(req)
+    if _SIMILAR_OK.search(clause):
+        family = set(tokens(req.label)) & _CLOUD_CERT_FAMILY
         for c in analysis.profile.certifications:
-            shared = family & set(tokens(c.name))
+            shared = family & set(tokens(_expand_aliases(c.name)))
             if shared:
                 return RequirementCheck(
                     requirement_id=req.requirement_id, label=req.label, priority=req.priority, status="partially_met",
