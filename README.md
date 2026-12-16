@@ -1,13 +1,48 @@
 # ASCEND — Multi-Agent Candidate Intelligence
 
-AI-powered resume screening and candidate evaluation built as a **genuine
-multi-agent system**: eight specialised agents, a central DAG orchestrator,
-typed data contracts between agents, parallel execution, output validation,
-a QA agent that can send work back for correction, and evidence-linked,
-explainable rankings that update instantly when requirements or weights change.
+[![CI](https://github.com/samarjeetjanagal-stack/SYNTAX-MAFIA/actions/workflows/ci.yml/badge.svg)](https://github.com/samarjeetjanagal-stack/SYNTAX-MAFIA/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
+![Tests](https://img.shields.io/badge/tests-141%20passing-brightgreen)
 
-> Decision support only. Rankings are recommendations for a human recruiter;
-> no protected characteristics are extracted or used.
+**Screening 200 resumes fairly and quickly is hard. ASCEND runs eight specialised AI agents that read every
+resume, match it to the job, rank the candidates and write an evaluation report, with every claim linked to the
+exact line of the resume it came from.**
+
+Built for the VertechX 14.0 AI Agent Arena hackathon by team SYNTAX-MAFIA.
+
+![ASCEND dashboard](docs/screenshots/dashboard.png)
+
+| Agents at work | Evidence behind every score | Change the job, re-rank in seconds |
+|---|---|---|
+| ![Agent execution](docs/screenshots/agents.png) | ![Candidate detail](docs/screenshots/candidate.png) | ![Rank movement](docs/screenshots/rerank.png) |
+
+A 34-second silent walkthrough is in [`docs/screenshots/demo-walkthrough.mp4`](docs/screenshots/demo-walkthrough.mp4).
+
+### Results (measured on a 16-resume labelled synthetic set, not organiser data)
+
+| What | Result |
+|---|---|
+| Information extraction (field accuracy) | **0.995** |
+| Skill matching (exact match, precision / recall) | **1.00 / 1.00** |
+| Ranking quality (NDCG@10) | **0.970** |
+| Missing-information detection (F1) | **0.995** |
+| Reports passing the final QA check | **100 %** |
+| Automated tests (CI on every push) | **141** |
+
+### Why it is built this way
+
+- **Multi-agent, not one big prompt:** eight agents with typed contracts between them run as a DAG with retries,
+  timeouts and caching; a QA agent sends faulty output back for correction.
+- **Evidence-first:** every skill, year of experience and gap cites the resume line it came from, so nothing is invented.
+- **Works without an LLM:** runs fully offline and gives the same result every time; a local or cloud LLM is optional and
+  its output is verified before use.
+- **Fair by design:** no protected characteristics are extracted or used, and instructions hidden inside resumes are
+  treated as untrusted text.
+- **Re-ranking is cheap:** changing the requirements or weights creates a new version and reuses cached agent outputs.
+
+> Decision support only. Rankings are recommendations for a human recruiter.
 
 ## Problem statement compliance (VertechX 14.0 · AI Agent Arena)
 

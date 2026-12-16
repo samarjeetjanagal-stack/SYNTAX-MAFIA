@@ -1,13 +1,28 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { CountUp } from "./motion";
 import type { Evidence, Severity, TaskStatus } from "../api";
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow?: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        {eyebrow && <div className="label mb-2 text-lime">{eyebrow}</div>}
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink-100">{title}</h1>
+        {eyebrow && (
+          <motion.div className="label mb-2 text-lime" initial={{ opacity: 0, letterSpacing: "0.4em" }} animate={{ opacity: 1, letterSpacing: "0.14em" }} transition={{ duration: 0.6 }}>
+            {eyebrow}
+          </motion.div>
+        )}
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink-100" aria-label={title}>
+          {title.split(" ").map((w, i) => (
+            <motion.span key={i} className="mr-[0.25em] inline-block" aria-hidden
+              initial={{ opacity: 0, y: 14, rotateX: -60 }} animate={{ opacity: 1, y: 0, rotateX: 0 }}
+              transition={{ delay: 0.05 + i * 0.06, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+              {w}
+            </motion.span>
+          ))}
+        </h1>
+        <motion.div className="mt-2 h-[2px] w-16 origin-left rounded bg-gradient-to-r from-lime to-transparent" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.25, duration: 0.6 }} />
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -16,7 +31,18 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: ReactNode; 
 
 export function Panel({ title, action, children, className = "" }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`panel panel-pad ${className}`}>
+    <motion.section
+      className={`panel panel-pad panel-glow ${className}`}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-30px" }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}
+    >
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-ink-200">{title}</h2>}
@@ -24,14 +50,19 @@ export function Panel({ title, action, children, className = "" }: { title?: Rea
         </div>
       )}
       {children}
-    </section>
+    </motion.section>
   );
 }
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
     <div className="flex items-center gap-3 py-10 text-sm text-ink-300" role="status">
-      <span className="h-2 w-2 animate-pulse rounded-full bg-lime" />
+      <span className="flex gap-1" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <motion.span key={i} className="h-2 w-2 rounded-full bg-lime" animate={{ y: [0, -6, 0], opacity: [0.4, 1, 0.4] }}
+            transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }} />
+        ))}
+      </span>
       {label}...
     </div>
   );
@@ -160,18 +191,34 @@ export function EvidenceQuote({ e, onClick, active }: { e: Evidence; onClick?: (
 export function Bar({ value, color = "#c6f24e", height = 6 }: { value: number; color?: string; height?: number }) {
   return (
     <div className="w-full overflow-hidden rounded-full bg-ink-700" style={{ height }}>
-      <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%`, background: color }} />
+      <motion.div
+        className="bar-shine relative h-full overflow-hidden rounded-full"
+        style={{ background: color }}
+        initial={{ width: 0 }}
+        whileInView={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+      />
     </div>
   );
 }
 
 export function Kpi({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="panel panel-pad">
+    <motion.div
+      className="panel panel-pad kpi-card relative overflow-hidden"
+      initial={{ opacity: 0, y: 16, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true }}
+      whileHover={{ y: -4, transition: { duration: 0.2 } }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="label">{label}</div>
-      <div className="mt-2 font-display text-3xl font-bold tabular-nums text-ink-100">{value}</div>
+      <div className="mt-2 font-display text-3xl font-bold tabular-nums text-ink-100">
+        <CountUp value={value} />
+      </div>
       {hint && <div className="mt-1 truncate text-xs text-ink-300">{hint}</div>}
-    </div>
+    </motion.div>
   );
 }
 

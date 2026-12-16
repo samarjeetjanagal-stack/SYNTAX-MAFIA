@@ -115,3 +115,83 @@ body {
     transform: rotateY(-20deg);
   }
 }
+
+/* ---------- ambient motion ---------- */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.16;
+  will-change: transform;
+}
+.orb-a { width: 520px; height: 520px; background: #c6f24e; top: -180px; right: -120px; animation: drift-a 26s ease-in-out infinite; }
+.orb-b { width: 420px; height: 420px; background: #38bdf8; bottom: -160px; left: 10%; opacity: 0.1; animation: drift-b 32s ease-in-out infinite; }
+.orb-c { width: 300px; height: 300px; background: #a78bfa; top: 40%; right: 25%; opacity: 0.07; animation: drift-c 38s ease-in-out infinite; }
+@keyframes drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-140px,120px) scale(1.15); } }
+@keyframes drift-b { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(180px,-90px) scale(0.9); } }
+@keyframes drift-c { 0%,100% { transform: translate(0,0); } 33% { transform: translate(-120px,60px); } 66% { transform: translate(90px,-80px); } }
+.scanline {
+  position: absolute; inset-inline: 0; height: 140px; top: -140px;
+  background: linear-gradient(180deg, transparent, rgba(198,242,78,0.035), transparent);
+  animation: scan 9s linear infinite;
+}
+@keyframes scan { to { transform: translateY(calc(100vh + 140px)); } }
+
+/* cursor-following glow on panels */
+.panel-glow { position: relative; }
+.panel-glow::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  transition: opacity .3s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(198,242,78,0.07), transparent 45%);
+}
+.panel-glow:hover::before { opacity: 1; }
+
+/* KPI cards: animated border sheen on hover */
+.kpi-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(198,242,78,0.12) 50%, transparent 70%);
+  transform: translateX(-100%); transition: transform .8s ease;
+}
+.kpi-card:hover::after { transform: translateX(100%); }
+
+/* score bars: light sweep after they fill */
+.bar-shine::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform: translateX(-100%); animation: shine 2.8s ease-in-out 1s infinite;
+}
+@keyframes shine { 0% { transform: translateX(-100%); } 40%,100% { transform: translateX(100%); } }
+
+/* primary buttons: shimmer + press */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.5) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.btn-primary:hover::after { transform: translateX(120%); transition: transform .7s ease; }
+.btn, .btn-primary { transition: transform .15s ease, background-color .2s, border-color .2s; }
+.btn:active, .btn-primary:active { transform: scale(0.96); }
+
+.logo-glow { filter: drop-shadow(0 0 6px rgba(198,242,78,0.35)); animation: logo-pulse 4s ease-in-out infinite; }
+@keyframes logo-pulse { 0%,100% { filter: drop-shadow(0 0 4px rgba(198,242,78,0.25)); } 50% { filter: drop-shadow(0 0 12px rgba(198,242,78,0.55)); } }
+
+/* table rows slide in */
+.table-base tbody tr { animation: row-in .45s cubic-bezier(.22,1,.36,1) both; }
+.table-base tbody tr:nth-child(1) { animation-delay: .02s; } .table-base tbody tr:nth-child(2) { animation-delay: .05s; }
+.table-base tbody tr:nth-child(3) { animation-delay: .08s; } .table-base tbody tr:nth-child(4) { animation-delay: .11s; }
+.table-base tbody tr:nth-child(5) { animation-delay: .14s; } .table-base tbody tr:nth-child(6) { animation-delay: .17s; }
+.table-base tbody tr:nth-child(7) { animation-delay: .2s; } .table-base tbody tr:nth-child(8) { animation-delay: .23s; }
+.table-base tbody tr:nth-child(n+9) { animation-delay: .26s; }
+@keyframes row-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.table-base tbody tr { transition: background-color .2s; }
+.table-base tbody tr:hover { background: rgba(198,242,78,0.04); }
+
+.draw-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s ease-in-out forwards; }
+.draw-late { animation-duration: .5s; animation-delay: .9s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-path { animation: none !important; stroke-dashoffset: 0; }
+  .orb, .scanline, .bar-shine::after, .logo-glow, .table-base tbody tr { animation: none !important; }
+}
